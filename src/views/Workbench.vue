@@ -171,9 +171,14 @@ async function handleAnalyze() {
 }
 
 .page-title {
-  font-size: 22px;
-  font-weight: 600;
+  font-size: 26px;
+  font-weight: 700;
   letter-spacing: -0.02em;
+  background: linear-gradient(90deg, #1b1b2f 0%, #4f46e5 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  width: fit-content;
 }
 
 .grid {

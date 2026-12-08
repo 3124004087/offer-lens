@@ -10,7 +10,12 @@ body,
 
 body {
   margin: 0;
-  background: var(--c-bg);
+  background-color: var(--c-bg);
+  background-image:
+    radial-gradient(900px 420px at 8% -8%, rgba(99, 102, 241, 0.14), transparent 60%),
+    radial-gradient(800px 400px at 100% 0%, rgba(168, 85, 247, 0.12), transparent 60%),
+    radial-gradient(700px 400px at 50% 110%, rgba(56, 189, 248, 0.08), transparent 60%);
+  background-attachment: fixed;
   color: var(--c-text);
   font-family: -apple-system, BlinkMacSystemFont, 'PingFang SC', 'Hiragino Sans GB',
     'Microsoft YaHei', 'Segoe UI', sans-serif;
@@ -41,9 +46,32 @@ textarea {
   font: inherit;
 }
 
+::selection {
+  background: rgba(99, 102, 241, 0.22);
+}
+
 :focus-visible {
   outline: 2px solid var(--c-primary);
   outline-offset: 2px;
+}
+
+/* 滚动条 */
+::-webkit-scrollbar {
+  width: 10px;
+  height: 10px;
+}
+
+::-webkit-scrollbar-thumb {
+  background: #d4d7ea;
+  border: 3px solid transparent;
+  border-radius: 999px;
+  background-clip: content-box;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: #b9bdd8;
+  background-clip: content-box;
+  border: 3px solid transparent;
 }
 
 /* ---------- 布局容器 ---------- */
@@ -57,19 +85,24 @@ textarea {
 .stack {
   display: flex;
   flex-direction: column;
-  gap: 16px;
+  gap: 18px;
 }
 
 /* ---------- 卡片 ---------- */
 .card {
   background: var(--c-surface);
-  border: 1px solid var(--c-border);
+  border: 1px solid rgba(230, 232, 242, 0.9);
   border-radius: var(--radius-lg);
   box-shadow: var(--shadow-sm);
+  transition: box-shadow 0.25s ease, border-color 0.25s ease, transform 0.25s ease;
+}
+
+.card:hover {
+  box-shadow: var(--shadow);
 }
 
 .card-pad {
-  padding: 18px;
+  padding: 20px;
 }
 
 /* ---------- 按钮 ---------- */
@@ -79,16 +112,23 @@ textarea {
   justify-content: center;
   gap: 6px;
   min-height: 40px;
-  padding: 0 18px;
+  padding: 0 20px;
   border: 1px solid var(--c-border);
   border-radius: var(--radius);
   background: var(--c-surface);
   color: var(--c-text);
-  transition: background 0.15s, border-color 0.15s, opacity 0.15s;
+  transition: background 0.15s, border-color 0.15s, opacity 0.15s, transform 0.15s,
+    box-shadow 0.2s;
 }
 
 .btn:hover:not(:disabled) {
-  background: #fafafa;
+  background: var(--c-primary-weak);
+  border-color: #c9ccfa;
+  color: var(--c-primary-dark);
+}
+
+.btn:active:not(:disabled) {
+  transform: translateY(1px);
 }
 
 .btn:disabled {
@@ -97,22 +137,33 @@ textarea {
 }
 
 .btn-primary {
-  background: var(--c-primary);
-  border-color: var(--c-primary);
+  background: var(--grad-primary);
+  border-color: transparent;
   color: #fff;
   font-weight: 500;
+  box-shadow: var(--shadow-glow);
 }
 
 .btn-primary:hover:not(:disabled) {
-  background: var(--c-primary-dark);
-  border-color: var(--c-primary-dark);
+  background: var(--grad-primary);
+  border-color: transparent;
+  color: #fff;
+  filter: brightness(1.07);
+  transform: translateY(-1px);
+  box-shadow: 0 10px 24px rgba(99, 102, 241, 0.42);
+}
+
+.btn-primary:disabled {
+  box-shadow: none;
+  opacity: 0.7;
+  filter: saturate(0.6) brightness(0.9);
 }
 
 /* ---------- 标签 ---------- */
 .tag {
   display: inline-flex;
   align-items: center;
-  padding: 2px 9px;
+  padding: 2px 10px;
   border-radius: 999px;
   font-size: 12px;
   line-height: 20px;
@@ -121,16 +172,16 @@ textarea {
 
 .tag-success {
   background: var(--c-success-weak);
-  color: var(--c-success);
+  color: #047857;
 }
 
 .tag-danger {
   background: var(--c-danger-weak);
-  color: var(--c-danger);
+  color: #b91c1c;
 }
 
 .tag-neutral {
-  background: #f4f4f5;
+  background: #f0f1f8;
   color: var(--c-text-2);
 }
 
@@ -154,12 +205,23 @@ textarea {
 /* ---------- 过渡 ---------- */
 .fade-enter-active,
 .fade-leave-active {
-  transition: opacity 0.15s ease;
+  transition: opacity 0.2s ease, transform 0.2s ease;
 }
 
-.fade-enter-from,
+.fade-enter-from {
+  opacity: 0;
+  transform: translateY(8px);
+}
+
 .fade-leave-to {
   opacity: 0;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  * {
+    transition: none !important;
+    animation: none !important;
+  }
 }
 
 /* ---------- 移动端 ---------- */
@@ -169,6 +231,6 @@ textarea {
   }
 
   .card-pad {
-    padding: 14px;
+    padding: 15px;
   }
 }
