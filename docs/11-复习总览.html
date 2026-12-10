@@ -1,0 +1,890 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>OfferLens · 项目复习总览</title>
+<style>
+  :root{
+    --c-primary:#6366f1;
+    --c-primary-dark:#4f46e5;
+    --c-primary-weak:#eef0ff;
+    --c-violet:#8b5cf6;
+    --c-ink:#1b1b2f;
+    --c-ink2:#5b5f78;
+    --c-ink3:#9a9db2;
+    --c-bg:#eceefa;
+    --c-surface:#ffffff;
+    --c-border:#e3e5f0;
+    --c-warn:#b45309;
+    --c-warn-weak:#fff8e6;
+    --c-danger:#ef4444;
+    --bar:52px;
+    --foot:58px;
+    --grad:linear-gradient(135deg,#6366f1 0%,#8b5cf6 55%,#a855f7 100%);
+  }
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  html,body{height:100%}
+  body{
+    margin:0;background:var(--c-bg);color:var(--c-ink);
+    font-family:"PingFang SC","Hiragino Sans GB","Microsoft YaHei","Source Han Sans SC",-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;
+    overflow:hidden;
+    -webkit-font-smoothing:antialiased;
+  }
+  .app{height:100vh;height:100dvh;display:flex;flex-direction:column;overflow:hidden}
+
+  /* ---------- 顶栏 ---------- */
+  .topbar{
+    height:var(--bar);flex:0 0 auto;display:flex;align-items:center;gap:12px;
+    padding:0 16px;background:rgba(255,255,255,.86);
+    border-bottom:1px solid var(--c-border);
+    backdrop-filter:saturate(1.2) blur(8px);
+    position:relative;z-index:20;
+  }
+  .brand{display:flex;align-items:center;gap:9px;min-width:0}
+  .mark{
+    width:24px;height:24px;border-radius:7px;background:var(--grad);
+    box-shadow:0 4px 10px rgba(99,102,241,.32);flex:0 0 auto;position:relative;
+  }
+  .mark::after{content:"";position:absolute;inset:7px;border:1.6px solid rgba(255,255,255,.92);border-radius:50%}
+  .brand b{font-size:14px;letter-spacing:.2px;white-space:nowrap}
+  .brand span{font-size:12px;color:var(--c-ink3);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .spacer{flex:1}
+  .pager{font-size:12.5px;color:var(--c-ink2);font-variant-numeric:tabular-nums;white-space:nowrap}
+  .pager b{color:var(--c-ink);font-size:14px}
+  .tocbtn{
+    border:1px solid var(--c-border);background:#fff;color:var(--c-ink2);
+    font:inherit;font-size:12.5px;padding:6px 11px;border-radius:9px;cursor:pointer;
+  }
+  .tocbtn:hover{border-color:var(--c-primary);color:var(--c-primary-dark)}
+  .progress{position:absolute;left:0;bottom:-1px;height:2px;background:var(--grad);width:0;transition:width .38s ease}
+
+  /* ---------- 舞台 ---------- */
+  .viewport{flex:1 1 auto;overflow:hidden;position:relative}
+  .track{display:flex;height:100%;will-change:transform;transition:transform .4s cubic-bezier(.22,.61,.36,1)}
+  .slide{
+    flex:0 0 100%;height:100%;overflow-y:auto;overflow-x:hidden;
+    padding:clamp(20px,3.4vw,54px) clamp(18px,4vw,48px) 40px;
+    touch-action:pan-y;
+    overscroll-behavior:contain;
+  }
+  .slide::-webkit-scrollbar{width:8px}
+  .slide::-webkit-scrollbar-thumb{background:#d3d6e6;border-radius:8px}
+  .inner{max-width:1000px;margin:0 auto}
+  .slide.active .inner{animation:rise .42s ease both}
+  @keyframes rise{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+
+  /* ---------- 排版 ---------- */
+  h1{font-size:clamp(30px,5.2vw,52px);line-height:1.16;margin:0;letter-spacing:-.5px}
+  h2{font-size:clamp(21px,2.7vw,30px);line-height:1.32;margin:10px 0 4px;letter-spacing:-.2px}
+  h3{font-size:clamp(15px,1.55vw,17px);margin:0 0 6px}
+  p{font-size:clamp(14.5px,1.28vw,16.5px);line-height:1.72;margin:0 0 10px;color:var(--c-ink2)}
+  p.strong{color:var(--c-ink)}
+  .lead{font-size:clamp(15px,1.5vw,18px);color:var(--c-ink);line-height:1.66}
+  code{
+    font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
+    font-size:.9em;background:#f0f1f8;color:#3f3f7a;padding:1px 5px;border-radius:5px;
+    white-space:nowrap;
+  }
+  b,strong{color:var(--c-ink);font-weight:600}
+
+  .kicker{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:4px}
+  .chip{
+    display:inline-flex;align-items:center;height:22px;padding:0 9px;border-radius:7px;
+    background:var(--c-primary-weak);color:var(--c-primary-dark);
+    font-size:11.5px;font-weight:600;letter-spacing:.3px;
+  }
+  .chip.ghost{background:#f2f3f9;color:var(--c-ink3);font-weight:500}
+  .chip.ok{background:#e8faf3;color:#0f8f68}
+  .chip.wait{background:#fff8e6;color:var(--c-warn)}
+
+  /* ---------- 引用（面试官原话） ---------- */
+  .ask{
+    margin:12px 0 16px;padding:12px 14px 12px 16px;border-left:3px solid var(--c-primary);
+    background:#f7f8ff;border-radius:0 10px 10px 0;
+    font-size:clamp(13.5px,1.2vw,15.5px);line-height:1.66;color:#40426b;
+  }
+  .ask span{display:block;color:var(--c-ink3);font-size:11.5px;margin-bottom:3px;letter-spacing:.4px}
+
+  /* ---------- 三层卡 ---------- */
+  .layers{display:grid;gap:10px;margin:6px 0 14px}
+  .layer{
+    background:var(--c-surface);border:1px solid var(--c-border);border-radius:12px;
+    padding:11px 14px;box-shadow:0 1px 2px rgba(40,40,90,.04),0 6px 16px rgba(70,70,150,.05);
+  }
+  .layer .lv{
+    display:block;font-size:11.5px;font-weight:600;letter-spacing:.4px;
+    color:var(--c-primary);margin-bottom:4px;
+  }
+  .layer p{margin:0;font-size:clamp(13.5px,1.18vw,15.2px);line-height:1.68}
+  .layer p + p{margin-top:6px}
+
+  /* ---------- 可背一句 ---------- */
+  .say{
+    position:relative;margin:14px 0;padding:13px 16px 13px 40px;border-radius:12px;
+    background:linear-gradient(120deg,#f3f2ff 0%,#faf5ff 100%);
+    border:1px solid #e5e2fb;
+    font-size:clamp(14px,1.25vw,16.2px);line-height:1.7;color:#37306b;
+  }
+  .say::before{
+    content:"背";position:absolute;left:13px;top:12px;
+    width:20px;height:20px;border-radius:6px;background:var(--c-primary);color:#fff;
+    font-size:11px;line-height:20px;text-align:center;font-weight:600;
+  }
+  .say b{color:#2f2a5e}
+
+  .note{
+    margin:12px 0 0;padding:10px 13px;border-radius:10px;background:#fbfbfe;
+    border:1px dashed #dcdfee;font-size:clamp(13px,1.1vw,14.2px);line-height:1.66;color:var(--c-ink2);
+  }
+  .note em{color:var(--c-danger);font-style:normal;font-weight:600}
+
+  /* ---------- 封面 ---------- */
+  .cover{display:flex;flex-direction:column;justify-content:center;min-height:100%}
+  .cover .eyebrow{
+    font-size:12.5px;letter-spacing:3px;color:var(--c-primary);font-weight:600;margin-bottom:14px;
+  }
+  .cover h1 span{background:var(--grad);-webkit-background-clip:text;background-clip:text;color:transparent}
+  .cover .sub{font-size:clamp(15px,1.6vw,19px);color:var(--c-ink2);margin:14px 0 26px;line-height:1.6}
+  .metas{display:flex;flex-wrap:wrap;gap:10px;margin-bottom:26px}
+  .meta{
+    background:#fff;border:1px solid var(--c-border);border-radius:11px;padding:9px 13px;
+    box-shadow:0 1px 2px rgba(40,40,90,.04);
+  }
+  .meta b{display:block;font-size:15px;line-height:1.4}
+  .meta span{font-size:11.5px;color:var(--c-ink3)}
+  .hint{font-size:12.5px;color:var(--c-ink3);display:flex;gap:14px;flex-wrap:wrap}
+  .hint kbd{
+    font-family:inherit;background:#fff;border:1px solid #d8dbe9;border-bottom-width:2px;
+    border-radius:5px;padding:1px 6px;font-size:11.5px;color:var(--c-ink2);
+  }
+
+  /* ---------- 目录 ---------- */
+  .toc{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin-top:14px}
+  .toc-item{
+    display:flex;align-items:center;gap:10px;background:#fff;border:1px solid var(--c-border);
+    border-radius:10px;padding:9px 12px;cursor:pointer;transition:.18s;text-align:left;
+    font:inherit;color:var(--c-ink);
+  }
+  .toc-item:hover{border-color:#c7c9ee;transform:translateY(-1px);box-shadow:0 6px 16px rgba(70,70,150,.08)}
+  .toc-item i{
+    font-style:normal;font-size:11px;font-weight:700;color:var(--c-primary);
+    background:var(--c-primary-weak);border-radius:6px;min-width:26px;text-align:center;
+    padding:2px 0;font-variant-numeric:tabular-nums;
+  }
+  .toc-item span{font-size:13.5px;line-height:1.4}
+
+  /* ---------- 地图 ---------- */
+  .map{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-top:14px}
+  .mk{
+    background:#fff;border:1px solid var(--c-border);border-radius:10px;padding:8px 9px;
+    position:relative;min-height:74px;
+  }
+  .mk b{display:block;font-size:11px;color:var(--c-ink3);font-weight:600;margin-bottom:3px}
+  .mk span{font-size:12px;line-height:1.42;color:var(--c-ink2);display:block}
+  .mk.done{background:#f6f5ff;border-color:#ddd8fb}
+  .mk.done span{color:#3d3570}
+  .mk.done::after{content:"";position:absolute;right:9px;top:9px;width:6px;height:6px;border-radius:50%;background:var(--c-primary)}
+  .mk.now{background:#fff8e6;border-color:#f3e0b4}
+  .mk.now::after{content:"";position:absolute;right:9px;top:9px;width:6px;height:6px;border-radius:50%;background:#f59e0b}
+
+  /* ---------- 底栏 ---------- */
+  .footer{
+    height:var(--foot);flex:0 0 auto;display:flex;align-items:center;justify-content:center;
+    gap:10px;background:rgba(255,255,255,.9);border-top:1px solid var(--c-border);
+    padding:0 14px;position:relative;z-index:20;
+  }
+  .nav{
+    width:44px;height:36px;border-radius:10px;border:1px solid var(--c-border);background:#fff;
+    display:flex;align-items:center;justify-content:center;cursor:pointer;color:var(--c-ink2);
+    transition:.16s;flex:0 0 auto;
+  }
+  .nav:hover:not(:disabled){border-color:var(--c-primary);color:var(--c-primary-dark);background:var(--c-primary-weak)}
+  .nav:disabled{opacity:.35;cursor:not-allowed}
+  .nav svg{width:15px;height:15px}
+  .dots{display:flex;gap:4px;flex:0 1 auto;overflow:hidden;max-width:min(56vw,320px);padding:0 4px;align-items:center}
+  .dot{width:6px;height:6px;border-radius:3px;background:#d4d7e6;border:none;padding:0;cursor:pointer;transition:.2s;flex:0 0 auto}
+  .dot.on{width:14px;background:var(--c-primary)}
+  .foottip{font-size:11.5px;color:var(--c-ink3);margin-left:6px;white-space:nowrap}
+
+  /* ---------- 图 ---------- */
+  figure{margin:8px 0 14px}
+  svg{display:block;width:100%;height:auto}
+  figcaption{font-size:11.5px;color:var(--c-ink3);margin-top:6px;text-align:center}
+
+  /* ---------- 数字条 ---------- */
+  .stats{display:grid;grid-template-columns:repeat(3,1fr);gap:9px;margin:14px 0}
+  .stat{background:#fff;border:1px solid var(--c-border);border-radius:11px;padding:11px 12px}
+  .stat b{display:block;font-size:clamp(17px,2vw,21px);line-height:1.25;color:var(--c-ink)}
+  .stat span{font-size:11.5px;color:var(--c-ink3);display:block;margin-top:2px;line-height:1.45}
+
+  ul.plain{margin:6px 0 12px;padding-left:18px}
+  ul.plain li{font-size:clamp(13.5px,1.2vw,15.5px);line-height:1.7;color:var(--c-ink2);margin-bottom:5px}
+  ul.plain li b{color:var(--c-ink)}
+
+
+  /* ---------- 体积对比图（HTML 版，窄屏自动重排） ---------- */
+  .chart{background:#fff;border:1px solid var(--c-border);border-radius:12px;padding:13px 15px;margin:10px 0 6px}
+  .crow{display:grid;grid-template-columns:84px 1fr 46px;align-items:center;gap:8px;margin-bottom:8px}
+  .crow .cl{font-size:12px;color:var(--c-ink);font-weight:600;white-space:nowrap}
+  .bar{display:flex;height:22px;border-radius:5px;overflow:hidden;background:#f1f2f9}
+  .bar i{display:flex;align-items:center;justify-content:center;font-style:normal;font-size:10.5px;
+         color:#fff;white-space:nowrap;overflow:hidden;letter-spacing:.2px}
+  .bar .bi{background:linear-gradient(90deg,#6366f1,#818cf8)}
+  .bar .bp{background:linear-gradient(90deg,#a855f7,#c084fc)}
+  .bar .be{background:#f1f2f9;color:#a3a6bd;font-size:9.6px}
+  .crow .cv{font-size:11.5px;color:var(--c-ink2);text-align:right;font-variant-numeric:tabular-nums}
+  .chart .cnotes{border-top:1px dashed #e6e8f2;margin-top:4px;padding-top:8px}
+  .chart .cnotes p{font-size:12.2px;line-height:1.62;margin:0 0 4px}
+  .chart .delta{display:inline-block;margin:0 0 8px;font-size:11.5px;font-weight:600;color:var(--c-primary-dark)}
+
+  /* ---------- 三层流程图（HTML 版） ---------- */
+  .flow{display:grid;gap:8px;margin:8px 0 8px}
+  .band{border-radius:12px;padding:10px 12px}
+  .band.b1{background:#f6f7ff;border:1px solid #e3e4f8}
+  .band.b2{background:#fbf7ff;border:1px solid #ece0fb}
+  .band.b3{background:#f4fbf8;border:1px solid #d8eee6}
+  .band .bt{display:block;font-size:11.5px;font-weight:600;margin-bottom:7px}
+  .b1 .bt{color:#4f46e5}
+  .b2 .bt{color:#7c3aed}
+  .b3 .bt{color:#0f8f68}
+  .steps{display:flex;align-items:stretch;gap:7px}
+  .steps .bx{flex:1 1 0;min-width:0;background:#fff;border:1px solid #e3e4f0;border-radius:8px;
+             padding:7px 9px;font-size:11.8px;line-height:1.45;color:#3f3f5e}
+  .steps .bx small{display:block;font-size:10px;color:#9a9db2;line-height:1.4;margin-top:2px}
+  .steps .ar{flex:0 0 auto;align-self:center;color:#b9bce6;font-size:13px;line-height:1}
+  .band .bfn{font-size:10.8px;color:#6aa595;margin:7px 0 0;line-height:1.5}
+  figure .figcap{font-size:11.5px;color:var(--c-ink3);text-align:center;margin-top:4px}
+
+  @media (max-width:680px){
+    .crow{grid-template-columns:70px 1fr 42px;gap:6px}
+    .crow .cl{font-size:11.2px}
+    .bar i{font-size:9.6px}
+    .steps{flex-direction:column}
+    .steps .ar{transform:rotate(90deg);margin:1px 0}
+  }
+
+  @media (max-width:680px){
+    :root{--bar:46px;--foot:54px}
+    .brand span{display:none}
+    .slide{padding:16px 15px 26px}
+    .toc{grid-template-columns:1fr}
+    .map{grid-template-columns:1fr 1fr}
+    .stats{grid-template-columns:1fr 1fr}
+    .foottip{display:none}
+    .dots{display:none}
+    .layer{padding:10px 12px}
+    .say{padding-left:38px}
+  }
+  @media print{
+    body{overflow:visible;background:#fff}
+    .app{height:auto;display:block}
+    .topbar,.footer{display:none}
+    .viewport{overflow:visible}
+    .track{display:block;transform:none!important;height:auto}
+    .slide{height:auto;overflow:visible;break-after:page;page-break-after:always;padding:24px 28px}
+  }
+</style>
+</head>
+<body>
+<div class="app">
+  <header class="topbar">
+    <div class="brand"><div class="mark"></div><b>OfferLens</b><span>· 项目复习总览</span></div>
+    <div class="spacer"></div>
+    <button class="tocbtn" data-goto="2">目录</button>
+    <div class="pager"><b id="cur">01</b> / 23</div>
+    <div class="progress" id="prog"></div>
+  </header>
+
+  <div class="viewport" id="viewport">
+    <div class="track" id="track">
+
+      <!-- 1 封面 -->
+      <section class="slide cover">
+        <div class="inner">
+          <div class="eyebrow">PROJECT REVIEW · 2026-12</div>
+          <h1>简历 × JD<br><span>智能匹配助手</span></h1>
+          <p class="sub">面试前把整个项目过一遍：<br>能背的句子、能讲的三层、能自己验的数字。</p>
+          <div class="metas">
+            <div class="meta"><b>23 页</b><span>约 40 分钟过完</span></div>
+            <div class="meta"><b>6 个技术点</b><span>每个都到第三层</span></div>
+            <div class="meta"><b>5 个坑</b><span>现象 → 原因 → 口述</span></div>
+            <div class="meta"><b>20 期题库</b><span>进度在最后一页</span></div>
+          </div>
+          <div class="hint">
+            <span><kbd>→</kbd> 翻页</span><span><kbd>←</kbd> 回上一页</span>
+            <span>手机上左右滑</span><span>可点「目录」跳转</span>
+          </div>
+        </div>
+      </section>
+
+      <!-- 2 怎么用 -->
+      <section class="slide">
+        <div class="inner">
+          <div class="kicker"><span class="chip">使用说明</span></div>
+          <h2>这叠卡的用法：先背一句，再展开三层</h2>
+          <p class="lead">每页只讲一个考点，结构固定，扫一眼就知道该看哪里。</p>
+          <ul class="plain">
+            <li><b>紫色「背」框</b>：这段是可以直接说出口的一句话。背下来，其他都是它的支撑。</li>
+            <li><b>一层 / 二层 / 三层</b>：一层＝做了什么；二层＝另一个方案为什么没选；三层＝怎么证明有效。<b>被追到第二层再往下展开，别一上来全倒。</b></li>
+            <li><b>虚线框</b>：追问预案，和主动要承认的缺口。缺口先自己说，比被问出来强。</li>
+            <li><b>数字都是实测的</b>：12-10 用 <code>npm run build</code> 和 <code>git</code> 现查，不是估的。</li>
+          </ul>
+          <div class="note">讲不到第三层的题，就在简历上删掉——<em>模糊表述不会避险，只会招来追问</em>。</div>
+        </div>
+      </section>
+
+      <!-- 3 目录 -->
+      <section class="slide">
+        <div class="inner">
+          <div class="kicker"><span class="chip">目录</span><span class="chip ghost">点任意一行可跳转</span></div>
+          <h2>四块内容 + 一张进度地图</h2>
+          <div class="toc">
+            <button class="toc-item" data-goto="3"><i>04</i><span>项目一页速览（数字）</span></button>
+            <button class="toc-item" data-goto="4"><i>05</i><span>60 秒自述</span></button>
+            <button class="toc-item" data-goto="5"><i>06</i><span>自述的三个追问</span></button>
+            <button class="toc-item" data-goto="6"><i>07</i><span>技术点① 路由懒加载</span></button>
+            <button class="toc-item" data-goto="7"><i>08</i><span>技术点② 流式解析</span></button>
+            <button class="toc-item" data-goto="8"><i>09</i><span>技术点③ 本地词表</span></button>
+            <button class="toc-item" data-goto="9"><i>10</i><span>技术点④ IndexedDB</span></button>
+            <button class="toc-item" data-goto="10"><i>11</i><span>技术点⑤ 三态收敛</span></button>
+            <button class="toc-item" data-goto="11"><i>12</i><span>技术点⑥ 密钥隔离</span></button>
+            <button class="toc-item" data-goto="12"><i>13</i><span>必答① 停止改写</span></button>
+            <button class="toc-item" data-goto="13"><i>14</i><span>必答② 不报错的 bug</span></button>
+            <button class="toc-item" data-goto="14"><i>15</i><span>深挖① 82 分准吗</span></button>
+            <button class="toc-item" data-goto="15"><i>16</i><span>深挖② 改写凭什么信</span></button>
+            <button class="toc-item" data-goto="16"><i>17</i><span>深挖③ 5000 行 4 周</span></button>
+            <button class="toc-item" data-goto="17"><i>18</i><span>坑：删除按两下</span></button>
+            <button class="toc-item" data-goto="18"><i>19</i><span>坑：清空后占用变大</span></button>
+            <button class="toc-item" data-goto="19"><i>20</i><span>坑：截图是尺子坏了</span></button>
+            <button class="toc-item" data-goto="20"><i>21</i><span>坑：200 不是自己的站</span></button>
+            <button class="toc-item" data-goto="21"><i>22</i><span>20 期题库地图</span></button>
+            <button class="toc-item" data-goto="22"><i>23</i><span>兜底三句</span></button>
+          </div>
+        </div>
+      </section>
+
+      <!-- 4 速览 -->
+      <section class="slide">
+        <div class="inner">
+          <div class="kicker"><span class="chip">速览</span><span class="chip ghost">12-10 实测</span></div>
+          <h2>这个项目，用数字说清楚</h2>
+          <div class="stats">
+            <div class="stat"><b>6 个页面</b><span>全部路由懒加载，各自一个包</span></div>
+            <div class="stat"><b>4686 行</b><span>源码，36 个文件（不含测试）</span></div>
+            <div class="stat"><b>623 行</b><span>测试，4 个 spec 文件</span></div>
+            <div class="stat"><b>107 次</b><span>提交，4 周</span></div>
+            <div class="stat"><b>0 台服务器</b><span>记录只存浏览器 IndexedDB</span></div>
+            <div class="stat"><b>1 个函数</b><span><code>api/chat.ts</code> 转发 AI 请求</span></div>
+          </div>
+          <p>线上地址 <code>offer-lens-lemon.vercel.app</code>。<br>
+          三个文档在仓库里：需求、技术选型、排期；每天的进度台账也在，能对上提交记录。</p>
+          <div class="note">对外说「<b>4700 行上下、六百行测试</b>」，比说精确到个位更稳——面试官不会去数个位，但会问你哪一块最花时间。</div>
+        </div>
+      </section>
+
+      <!-- 5 自述 -->
+      <section class="slide">
+        <div class="inner">
+          <div class="kicker"><span class="chip">期 1</span><span class="chip ghost">开场 60 秒</span></div>
+          <h2>用 60 秒介绍这个项目</h2>
+          <div class="ask"><span>为什么第一题是这个</span>每场面试的第一问，没有例外。它决定后面 20 分钟往哪问——<b>自述不是介绍项目，是选择战场。</b></div>
+          <div class="layers">
+            <div class="layer"><span class="lv">① 是什么、给谁用</span><p>「OfferLens 是一个简历和岗位描述（JD，job description）的匹配助手。把简历和想投的 JD 粘进去，半分钟内拿到匹配度评分、缺失的关键词清单、还有逐段的改写建议。」</p></div>
+            <div class="layer"><span class="lv">② 解决什么具体场景（最容易漏）</span><p>「投简历前你不知道这份简历对着这个岗位差在哪，只能凭感觉改，改完也没法验证。现在是差在哪，一条一条列出来。」</p></div>
+            <div class="layer"><span class="lv">③ 技术骨架一句</span><p>「Vue3 + Vite，六个页面全部路由懒加载，状态用 Pinia，分析记录只存在浏览器本地，不上服务器；AI 走一个服务端函数转发，流式返回，边生成边渲染。」</p></div>
+            <div class="layer"><span class="lv">④ 埋钩子（关键）</span><p>「我最想说的是流式解析：模型返回的是一段段不完整的 JSON，网络还可能把一个汉字切成两半，这两件事都得在前端处理掉，我加了六条用例才锁住。」</p></div>
+            <div class="layer"><span class="lv">⑤ 规模与角色</span><p>「代码 4700 行上下，六百行测试。是我一个人按需求、选型、排期三份文档推下来的，仓库一百来次提交能对上。」</p></div>
+          </div>
+          <div class="say">第 ④ 段是<b>钩子</b>：你说了「流式最难」，下一句八成就是「怎么处理的」——那是你准备最充分的一题。</div>
+        </div>
+      </section>
+
+      <!-- 6 自述追问 -->
+      <section class="slide">
+        <div class="inner">
+          <div class="kicker"><span class="chip">期 1 · 追问</span></div>
+          <h2>自述说完，他一定会问这三句</h2>
+          <div class="layers">
+            <div class="layer"><span class="lv">Q：为什么要做这个，不做一个别的？</span><p>「我自己投简历就是凭感觉改。而且我不想做 TodoList——那种项目做完了也没法讲取舍，因为怎么做都对。」</p></div>
+            <div class="layer"><span class="lv">Q：为什么用 DeepSeek，不用 OpenAI？</span><p>「中文理解和成本。不过架构上换模型主要是改 <code>api/chat.ts</code> 一处，前端完全不知道后面是谁，这是当时有意的。」</p></div>
+            <div class="layer"><span class="lv">Q：这个项目最大的难点是什么？</span><p>别答「流式很难」。答：<b>「难点不是技术，是那些不报错的 bug。」</b>技术难点有文档可查；「界面看起来正常、但结论是错的」这种没报错、没日志，只能靠先写预期再点。</p></div>
+            <div class="layer"><span class="lv">Q：有多少人在用？</span><p>「上线了，但没有真实用户，只有我和同学试过。我不把它讲成有用户量的项目，能讲的是里面的取舍和踩过的坑。」——别绕，这题是看你会不会吹。</p></div>
+          </div>
+          <div class="say">第三句会直接把话头递到<b>第 14 页那个 DataCloneError</b>，那是你最强的一题。</div>
+        </div>
+      </section>
+
+      <!-- 7 懒加载 -->
+      <section class="slide">
+        <div class="inner">
+          <div class="kicker"><span class="chip">技术点 ①</span><span class="chip ghost">期 2 · 简历 bullet 1</span></div>
+          <h2>六个页面为什么全部路由懒加载</h2>
+          <div class="ask"><span>面试官会这么问</span>「我看你路由里六个页面全是 <code>() =&gt; import(...)</code>。一共就六个页面，代码量也不大，你拆这么碎图什么？合成一个包不是还少几个请求吗？」</div>
+
+          <figure>
+            <div class="chart">
+              <div class="crow">
+                <span class="cl">合成一个包</span>
+                <div class="bar">
+                  <i class="bi" style="flex:44.4">公共包 index 44.4</i>
+                  <i class="bp" style="flex:20.6">六个页面 20.6</i>
+                </div>
+                <span class="cv">65.0</span>
+              </div>
+              <div class="crow">
+                <span class="cl">拆开首屏</span>
+                <div class="bar">
+                  <i class="bi" style="flex:44.4">公共包 index 44.4</i>
+                  <i class="bp" style="flex:5.5">5.5</i>
+                  <i class="be" style="flex:15.1">不用下</i>
+                </div>
+                <span class="cv">49.9</span>
+              </div>
+              <span class="delta">省下的 15.1 kB 就是那段灰的（gzip 后）</span>
+              <div class="cnotes">
+                <p>首屏请求数没变多：两种方案都是「公共包 + 当前页」两个 JS。</p>
+                <p>省下的是另外五个页面：Result 5.9 / Questions 4.8 / History 1.8 / Settings 1.9 / About 0.6。</p>
+                <p>真正贵的是下载之后的解析和执行，不是那几次请求（HTTP/2 下一个请求的额外开销只有几百字节）。</p>
+                <p>其中 History / Settings / About 三个页，多数用户整个会话都不会打开。</p>
+              </div>
+            </div>
+            <figcaption class="figcap">12-10 <code>npm run build</code> 产物实测</figcaption>
+          </figure>
+
+          <div class="layers">
+            <div class="layer"><span class="lv">一层 · 做了什么</span><p>六个页面各打一个 JS。首次打开只下两个：公共包 <code>index</code>（Vue、Router、Pinia）和当前页；另外五个一个字节都不下。</p></div>
+            <div class="layer"><span class="lv">二层 · 「合成一个包少几个请求」对不对</span><p>对一半。确实少几次请求，但首屏请求数没变多；而且 HTTP/2 下一个请求的额外开销只有几百字节，真正贵的是那 20 kB 的下载和解析。</p></div>
+            <div class="layer"><span class="lv">三层 · 怎么证明</span><p>build 产物里每个页面一个独立文件、文件名带页面名；F12 打开 Network 面板筛 JS，刷新首页只有 index 和 Workbench，点「关于」才多一个请求；直接进 <code>/result/&lt;id&gt;</code> 深链接，Workbench 的 chunk 根本不下。</p></div>
+          </div>
+          <div class="say">「收益其实不大，项目本身就小，gzip 省 15 kB 左右。我留着它不是因为快多少秒，是因为<b>页面之间不互相拖累</b>：结果页那 5 kB 的 CSS 不会卡首页，改设置页也不会让首页重新下载。」</div>
+          <div class="note"><b>缺口先说</b>：拆开有代价——切到没下过的页面多一次请求，弱网会有一瞬间空白；我没做路由级加载提示。要做就在全局守卫里挂状态，或用 Suspense。另外<b>别报首屏时间</b>，你没测过渲染时间，一报就被追「怎么测的、什么网络」。</div>
+        </div>
+      </section>
+
+      <!-- 8 流式 -->
+      <section class="slide">
+        <div class="inner">
+          <div class="kicker"><span class="chip">技术点 ②</span><span class="chip ghost">期 3 · 简历 bullet 2</span></div>
+          <h2>半包、汉字切一半、还有没写完的 JSON</h2>
+          <div class="ask"><span>面试官会这么问</span>「网络不按你的节奏给数据。它可能把一条数据切在中间，也可能把一个汉字切成两半。这两种你分别怎么处理？还有——流的最后一段如果没有换行符，会怎么样？」</div>
+
+          <figure>
+            <div class="flow">
+              <div class="band b1">
+                <b class="bt">字节层 · 一个汉字被切成 1 + 2 字节</b>
+                <div class="steps">
+                  <div class="bx">网络包<small>Uint8Array，字节数组</small></div>
+                  <span class="ar">→</span>
+                  <div class="bx">TextDecoder stream:true<small>残字节留着，等下一包补齐</small></div>
+                  <span class="ar">→</span>
+                  <div class="bx">文本</div>
+                </div>
+              </div>
+              <div class="band b2">
+                <b class="bt">行层 · 最后一段是一行的一半</b>
+                <div class="steps">
+                  <div class="bx">文本</div>
+                  <span class="ar">→</span>
+                  <div class="bx">按 \n 切行，pop 留最后一段<small>buffer 只为残行而存在</small></div>
+                  <span class="ar">→</span>
+                  <div class="bx">完整行 data:</div>
+                </div>
+              </div>
+              <div class="band b3">
+                <b class="bt">结构层 · 模型吐的 JSON 本身没写完</b>
+                <div class="steps">
+                  <div class="bx">JSON.parse<small>每条 data 行取 delta 文本</small></div>
+                  <span class="ar">→</span>
+                  <div class="bx">攒成 {"items":[{…},{…}]}<small>配平一个花括号就切出一个</small></div>
+                  <span class="ar">→</span>
+                  <div class="bx">一条条卡片</div>
+                </div>
+                <p class="bfn">用栈而不是数深度：条目在第 1 层，深度只回到 1，回到 0 要等整体结束——那样流式就白做了。</p>
+              </div>
+            </div>
+            <figcaption class="figcap">三种「切」不在同一层，所以是三种办法</figcaption>
+          </figure>
+
+          <div class="layers">
+            <div class="layer"><span class="lv">一层 · 做了什么</span><p>不用 EventSource（只发 GET，带不了简历正文），改 <code>fetch</code> 读 <code>response.body</code>，自己按行切 <code>data:</code>。<b>三种切法分三层处理</b>：字节层靠 <code>TextDecoder</code> 的 stream 选项，行层靠 buffer 留残行，结构层靠栈做花括号配平。</p></div>
+            <div class="layer"><span class="lv">二层 · 为什么不等到流结束整体解析</span><p>改写要生成 15 秒，等结束再一次出，用户就盯着空白 15 秒。收尾 flush 只为补最后 1 到 2 片。</p></div>
+            <div class="layer"><span class="lv">三层 · 怎么证明</span><p><code>useAIStream.spec.ts</code> 六条用例：正常两条、JSON 切中间、按 2 字节喂（专切汉字）、噪音行、最后一行没换行、尾部汉字切一半。第 5、6 条专为收尾写，修之前是红的。</p></div>
+          </div>
+          <div class="say">「最隐蔽的是收尾：循环 break 之后 buffer 里还剩半行，不补一次解析，<b>最后一个字就丢了</b>。和改写那边 <code>finally</code> 里补一次 flush 是同一类错——收尾必须自己 flush。」</div>
+          <div class="note"><b>两个容易讲混的点</b>：①「半包」的对象提取在 <code>utils/extractObjects.ts</code>，不在 <code>useAIStream</code> 里；②用例是 <b>6 条</b>，不是 4 条（旧文档写的 4 条已过期）。字符串里的花括号也不能参与配平，否则建议句里一个 <code>{</code> 整条就消失。</div>
+        </div>
+      </section>
+
+      <!-- 9 本地词表 -->
+      <section class="slide">
+        <div class="inner">
+          <div class="kicker"><span class="chip">技术点 ③</span><span class="chip ghost">期 4 · 简历 bullet 3</span></div>
+          <h2>关键词覆盖率为什么不全交给 AI</h2>
+          <div class="ask"><span>面试官会这么问</span>「你这个覆盖率是模型算的？」——答「不是，本地算的」之后：「为什么？模型连这个都不会算？你不是已经调了一次模型了吗，顺手让它算出来不是更省事？」</div>
+          <div class="layers">
+            <div class="layer"><span class="lv">一层 · 做了什么</span><p>技能词是有限可枚举的，本地词表抽取 + 比对，直接算差集。抽出来的 missing 再喂给改写那一步当「已知差距」。</p></div>
+            <div class="layer"><span class="lv">二层 · 为什么不交给模型</span><p>这是纯字符串匹配能解决的事。调模型要多一次往返、多花 token，还多一个「模型可能数错」的不确定源。能本地算的就不调模型。</p></div>
+            <div class="layer"><span class="lv">三层 · 怎么证明</span><p><code>useKeywordExtract.spec.ts</code> <b>15 条用例</b>，其中 3 条专打边界：「JavaScript 被 Java 误命中」用词边界、<code>Vue 3 / VUE3 / vue3</code> 归一化、大小写与前后空格。</p></div>
+          </div>
+          <div class="say">「能本地算的就不调模型。省下的不只是 token，主要是少一个不可控环节——<b>AI 数错了你没法复现，本地算错了写条用例就锁死。</b>」</div>
+          <div class="note">别说「因为 AI 不准」——那是判断不是依据，下一句就是「你测过吗」。方向应该是「这件事该不该走 AI」。</div>
+        </div>
+      </section>
+
+      <!-- 10 IndexedDB -->
+      <section class="slide">
+        <div class="inner">
+          <div class="kicker"><span class="chip">技术点 ④</span><span class="chip ghost">期 5 · 简历 bullet 4</span></div>
+          <h2>分析记录为什么用 IndexedDB 不用 localStorage</h2>
+          <div class="layers">
+            <div class="layer"><span class="lv">一层 · 做了什么</span><p>分析记录（简历 + JD 全文 + 评分 + 改写 + 面试题）存 IndexedDB，一条十几 KB，历史列表按时间倒序，只留最近 5 条快照索引。</p></div>
+            <div class="layer"><span class="lv">二层 · 为什么不用 localStorage / sessionStorage</span><p>localStorage 只有 5 MB 左右，而且是<b>同步写</b>、会卡住主线程；记录带全文，几十条就顶到上限。不用 sessionStorage 是因为关掉标签页就没了，历史记录要跨天还在。</p></div>
+            <div class="layer"><span class="lv">三层 · 怎么证明</span><p>写入前统一 <code>toPlain</code> 剥成纯数据（<code>JSON.parse(JSON.stringify())</code>），避开结构化克隆不认 Proxy 的问题；设置页读 <code>navigator.storage.estimate()</code> 显示占用。</p></div>
+          </div>
+          <div class="say">「选它的直接原因是容量和同步阻塞，但真正的收益是<b>异步</b>——写盘不占主线程。代价是 API 全是回调和事务，比 localStorage 啰嗦得多。」</div>
+          <div class="note">追问「配额多大」→ localStorage 一般 5 MB、超了抛 <code>QuotaExceededError</code>；IndexedDB 配额是磁盘的百分比（Chrome 约 60%），大得多。别报具体数字，说「按磁盘比例算，比 5 MB 大两个量级」。</div>
+        </div>
+      </section>
+
+      <!-- 11 三态 -->
+      <section class="slide">
+        <div class="inner">
+          <div class="kicker"><span class="chip">技术点 ⑤</span><span class="chip ghost">期 6 · 简历 bullet 5</span></div>
+          <h2>「加载中 / 没数据 / 出错」为什么收敛成一个 status</h2>
+          <div class="layers">
+            <div class="layer"><span class="lv">一层 · 做了什么</span><p>三态收敛成一个 <code>status</code> 字段，用一个 <code>StateBlock</code> 组件统一渲染；结果页、历史页、面试题页都接同一个组件，错误态带重试。</p></div>
+            <div class="layer"><span class="lv">二层 · 为什么不用三个布尔</span><p><code>isLoading / isEmpty / isError</code> 能拼出 <b>8 种组合</b>，其中 5 种是矛盾状态（同时 loading 又 error），没人管得住。一个枚举只有 3 个合法值，写不出矛盾态。</p></div>
+            <div class="layer"><span class="lv">三层 · 怎么证明</span><p>修过一类「界面正常但结论错」：记录不存在时仍拿当前草稿算覆盖率，页面显示 0 分还给出「差距明显」的误导结论。改成 <code>v-if="!notFound"</code> 包住那两块。</p></div>
+          </div>
+          <div class="say">「界面正常不代表结论对。<b>0 分看起来像一个正常结果，其实是没数据</b>——这种错最难查，因为它不报错。」</div>
+        </div>
+      </section>
+
+      <!-- 12 密钥 -->
+      <section class="slide">
+        <div class="inner">
+          <div class="kicker"><span class="chip">技术点 ⑥</span><span class="chip ghost">期 7 · 最薄的一条</span></div>
+          <h2>前端为什么不直接带 Key 调模型</h2>
+          <div class="layers">
+            <div class="layer"><span class="lv">一层 · 做了什么</span><p>Key 不进前端产物：浏览器只请求自己的 <code>/api/chat</code>，由服务端函数拿环境变量去调模型。</p></div>
+            <div class="layer"><span class="lv">二层 · 为什么不做「前端直连 + 混淆 Key」</span><p>打包后的代码是公开的，混淆只是抬高一点点门槛，抓包一样拿到。前端不可能藏住任何密钥。</p></div>
+            <div class="layer"><span class="lv">三层 · 怎么证明</span><p><code>import.meta.env</code> 只在服务端读；产物里搜不到 Key。流式分支还要加 <code>no-transform</code>，否则中间层会把流缓冲成一次性返回。</p></div>
+          </div>
+          <div class="say">「转发只解决了<b>Key 不暴露</b>，没解决滥用——地址是公开的，谁都能 POST 我的接口。真上线要加鉴权和限流，这个个人项目没做，我心里清楚。」</div>
+          <div class="note">这条必须主动补缺口。不说，面试官一测接口就发现；说了，就变成「你知道边界在哪」。</div>
+        </div>
+      </section>
+
+      <!-- 13 停止 -->
+      <section class="slide">
+        <div class="inner">
+          <div class="kicker"><span class="chip">必答 ①</span><span class="chip ghost">期 8</span></div>
+          <h2>点「停止」时，已经吐出来的内容怎么办</h2>
+          <div class="layers">
+            <div class="layer"><span class="lv">一层 · 做了什么</span><p>不丢。已解析出的完整条目全部保留，只丢掉 buffer 里那半条没闭合的。<code>stop()</code> 只是 abort 请求；<code>finally</code> 里 cancel 掉未执行的 rAF（浏览器下一帧要执行的回调），再手动 flush 一次。</p></div>
+            <div class="layer"><span class="lv">二层 · 为什么不整体清空重来</span><p>重新请求要再花 15 秒和一份 token，而半截结果对用户仍然有用。只有重新点「生成」才清空（<code>run()</code> 开头 <code>list.value = []</code>）。</p></div>
+            <div class="layer"><span class="lv">三层 · 怎么证明</span><p>出错时也<b>故意不清空</b>：已收到的条目是真的，错误信息单独显示。半条没闭合的 JSON 会被解析器丢掉——这一点正好，残缺条目本来也不能渲染。</p></div>
+          </div>
+          <div class="say">「点停止只是把请求 abort 掉，已经收到的条目我留着。<b>流结束一定走 finally，那里补一次解析</b>——最后一帧可能还没到流就断了，不补这一次，最后一片直接丢。」</div>
+        </div>
+      </section>
+
+      <!-- 14 DataCloneError -->
+      <section class="slide">
+        <div class="inner">
+          <div class="kicker"><span class="chip">必答 ②</span><span class="chip ghost">期 9 · 最强的一题</span></div>
+          <h2>那个「不报错的 bug」：历史页永远是空的</h2>
+          <div class="layers">
+            <div class="layer"><span class="lv">现象</span><p>分析完跳结果页，分数、维度条、关键词全在，一切正常。点「历史记录」，永远显示「还没有分析记录」。</p></div>
+            <div class="layer"><span class="lv">原因</span><p>存进 IndexedDB 的 <code>result</code> 是从 <code>ref</code> 取出来的 <b>Proxy（代理对象）</b>。写盘前要做结构化克隆（把对象拆成二进制），它认普通对象和数组，<b>碰到 Proxy 直接抛 DataCloneError</b>。</p></div>
+            <div class="layer"><span class="lv">为什么两天才查出来（这条最值钱）</span><p>两层掩盖：① 写库的 <code>catch</code> 只 <code>console.warn</code> 不中断，流程照常往下走、照常跳转；② <code>restore()</code> 先查内存 <code>current</code>，刚分析完内存里就有，结果页根本不读库。所以只有历史页这一个入口暴露。</p></div>
+            <div class="layer"><span class="lv">修法</span><p><code>putAnalysis</code> 里统一 <code>toPlain</code>（JSON 深拷贝），放在最底层而不是每个调用方各自处理——一处收口，新增调用方不会漏。不用 <code>toRaw</code>：它只剥最外层，数组元素和嵌套对象里还可能是代理。</p></div>
+          </div>
+          <div class="say">「<b>压垮我的不是这个错，是它被藏了两层。</b>后来我的原则是：静默失败必须在界面上留下痕迹，否则就是给自己埋雷。」</div>
+          <div class="note"><b>追问「测试为什么没抓到」</b>：之前的用例传的都是字面量普通对象，是<b>测试数据的真实性不够</b>，不是测试写得少。新用例刻意用 <code>reactive()</code> 造真实输入，并<b>把修复临时撤掉跑一遍</b>，确认它能报出同一个错——只写测试不验证「它能不能失败」，就是一条永远绿的假测试。</div>
+        </div>
+      </section>
+
+      <!-- 15 82 分 -->
+      <section class="slide">
+        <div class="inner">
+          <div class="kicker"><span class="chip">深挖 ①</span><span class="chip ghost">期 14</span></div>
+          <h2>这个 82 分是怎么算出来的，准吗</h2>
+          <div class="layers">
+            <div class="layer"><span class="lv">一层 · 做了什么</span><p>分数是模型给的，不是本地公式。prompt 里固定三个维度（技术栈匹配 / 项目深度 / 表达清晰度），各 0–100，总分也由模型给。</p></div>
+            <div class="layer"><span class="lv">二层 · 为什么不让本地算</span><p>「项目深度」这种维度没法用字符串匹配得出。能本地算的关键词覆盖率已经挪到本地了，不重复花那份 token。</p></div>
+            <div class="layer"><span class="lv">三层 · 必须主动说的缺口</span><p>它是<b>相对参考，不是绝对标准</b>：换模型、甚至同模型跑两次都可能差 5–10 分。我没做过校准——没有标注集，也没跟真人面试官的打分对照过。这就是简历里不写「准确率」的原因。</p></div>
+          </div>
+          <div class="say">「<b>数字是入口，不是结论。</b>真正有用的是 matched / missing 两个清单，那两个能人工核对。」</div>
+          <div class="note">追问「那这分数有什么用」→ 用户看到 82 分想知道差在哪，往下看到「缺 TypeScript 工程化经验」才是真输出。包装成权威评分就是骗人。</div>
+        </div>
+      </section>
+
+      <!-- 16 改写 -->
+      <section class="slide">
+        <div class="inner">
+          <div class="kicker"><span class="chip">深挖 ②</span><span class="chip ghost">期 15</span></div>
+          <h2>改写建议凭什么信，会不会是 AI 编的</h2>
+          <div class="layers">
+            <div class="layer"><span class="lv">一层 · 做了什么</span><p>prompt 硬约束：每条改写的 <code>origin</code> 必须是简历正文里<b>原样存在的连续句子，一个字都不许改</b>，左右对比的左边直接渲染它。</p></div>
+            <div class="layer"><span class="lv">二层 · 为什么不让它概括原文</span><p>否则左边是「模型以为的原文」，用户一对照就发现对不上，对比就假了。约束原样摘录＝<b>从结构上堵掉编造</b>。</p></div>
+            <div class="layer"><span class="lv">三层 · 还有两处更隐蔽的约束</span><p>缺失关键词是本地算好再喂进去的，模型不用自己找差距、只照着补；<code>type</code> 强制三选一（weak / missing / good），<code>good</code> 最多 1 条，防止它全夸你。</p></div>
+          </div>
+          <div class="say">「左边那半句必须是真的，不然对比就没意义。所以我在 prompt 里<b>禁止它改写原文，只许原样摘</b>。」</div>
+          <div class="note"><b>追问「它还是不守规矩呢」</b>→ 承认缺口：没做程序化校验。真要做就在渲染前拿 <code>origin</code> 去简历里 <code>indexOf</code>，找不到就丢这条。现在靠模型自觉，不算工程保障。</div>
+        </div>
+      </section>
+
+      <!-- 17 5000 行 -->
+      <section class="slide">
+        <div class="inner">
+          <div class="kicker"><span class="chip">深挖 ③</span><span class="chip ghost">期 16</span></div>
+          <h2>4700 行、4 周，你是怎么写的</h2>
+          <div class="layers">
+            <div class="layer"><span class="lv">事实</span><p>先需求、技术选型、排期，再按天写。三份文档 + 每日台账都在仓库里，能对上提交记录。</p></div>
+            <div class="layer"><span class="lv">返工最多的</span><p>流式解析。第一版 4 条用例全绿，真跑却丢最后一个字——<b>假数据都以换行结尾，真实流不一定</b>。补了「尾部无换行」「汉字切两半」两条才锁住。</p></div>
+            <div class="layer"><span class="lv">最硬的证据</span><p>做过一次断奶测试：给改写卡片加复制按钮，不许问人、不许抄现成代码，43 分钟做完。方向对，还自己补了 try/catch，卡在作用域（<code>v-for</code> 的 <code>item</code> 出了标签就不存在）。</p></div>
+            <div class="layer"><span class="lv">AI 用在哪（诚实说）</span><p>写 prompt、查 API、解释报错都用。但每行代码都跑过、改过、能讲清为什么。判断标准：<b>你问一个细节我答不上来，那行就不该算我的。</b></p></div>
+          </div>
+          <div class="say">「4 周 4700 行不算快，但<b>每一块我都能讲到第三层</b>。讲不到的地方，我会说讲不到。」</div>
+        </div>
+      </section>
+
+      <!-- 18 删除两下 -->
+      <section class="slide">
+        <div class="inner">
+          <div class="kicker"><span class="chip">坑 ①</span><span class="chip ghost">期 10</span></div>
+          <h2>删除为什么要按两下，为什么不做乐观更新</h2>
+          <div class="layers">
+            <div class="layer"><span class="lv">做法</span><p>点第一下：按钮变红、文案变「确认删除」，<b>数据不动</b>；点第二下才真删。<code>confirmId</code> 记住哪一行在等确认，点别的行会自动把上一个恢复。</p></div>
+            <div class="layer"><span class="lv">为什么不用 window.confirm 弹窗</span><p>弹窗在点完的瞬间弹出来，手指还在「确定」的位置上，很容易顺手点掉。按钮自己变红变字，第二下的代价是可见的、需要移动手指的。</p></div>
+            <div class="layer"><span class="lv">为什么删除不做乐观更新</span><p>同页的「标记已投递」是乐观更新：先改界面，写库失败再翻回去——错了可以再点一次。删除错了<b>撤不回来</b>，所以反过来：<code>remove</code> 返回 true 才改界面。</p></div>
+          </div>
+          <div class="say">「<b>能撤销的操作可以乐观，不能撤销的必须悲观。</b>判断标准就这一条。」</div>
+          <div class="note">追问「两下还会误删吗」→ 会，但代价低；真要更保险就加「删完 5 秒内可撤销」的提示条，那是下一步。追问「为什么用 <code>filter</code> 不用 <code>splice</code>」→ 前者返回新数组，一定触发更新，不用去想 Vue 察觉到没有。</div>
+        </div>
+      </section>
+
+      <!-- 19 占用变大 -->
+      <section class="slide">
+        <div class="inner">
+          <div class="kicker"><span class="chip">坑 ②</span><span class="chip ghost">期 11</span></div>
+          <h2>清空数据后，占用空间反而变大了</h2>
+          <div class="layers">
+            <div class="layer"><span class="lv">现象</span><p>设置页点「清空本地数据」，条数从 5 变 0，但「本站点占用」不降反升。刷新几次，数字每次都不一样。</p></div>
+            <div class="layer"><span class="lv">原因（三条叠在一起，只有第一条是 bug）</span><p>① 清空后我只改了条数、没重读占用，离开再回来才重跑读取，看着像清空导致的；② <code>estimate()</code> 的 <code>usage</code> 按规范是<b>取整并填充</b>过的（防止网站反推磁盘容量），两次读取抖几十 KB 很正常；③ 删除是逻辑删除，浏览器内部还要异步压缩，空间不会立刻还。</p></div>
+            <div class="layer"><span class="lv">修法</span><p>抽 <code>refreshStats()</code>，进入页面和清空后各调一次；清空后不硬写 <code>count = 0</code>，改成重新读库——读出 0 才算真清掉。显示改成粗档：小于 1 MB 就写「不到 1 MB」。</p></div>
+          </div>
+          <div class="say">「这种 API <b>只能当参考，不能当账本</b>。我一条记录才十几 KB，噪声比真实变化还大，所以不显示到 KB 了。」</div>
+          <div class="note">追问「那你怎么确定真删了」→ 不以空间数字为准，以「重新读一遍列表拿到 0 条」为准。<b>数据的真相在库里，不在统计接口里。</b></div>
+        </div>
+      </section>
+
+      <!-- 20 截图 -->
+      <section class="slide">
+        <div class="inner">
+          <div class="kicker"><span class="chip">坑 ③</span><span class="chip ghost">期 12</span></div>
+          <h2>移动端走查那次，为什么截图是坏的</h2>
+          <div class="layers">
+            <div class="layer"><span class="lv">现象</span><p>375px（iPhone SE 宽度）走查，用无头浏览器截了三张：工作台右侧被切掉、<code>/about</code> 正文一片空白。按当时判断该是两个真 bug。</p></div>
+            <div class="layer"><span class="lv">原因：两个都是工具造成的假象</span><p>① 虚拟时间把 <code>setTimeout</code> 瞬间推进，但 IndexedDB 的异步回调跟不上，页面永远停在加载骨架；② <code>--window-size=375</code> 只影响渲染窗口，裁图时会再切一次。</p></div>
+            <div class="layer"><span class="lv">修法：不问截图，直接问页面要数值</span><p>用浏览器调试协议把视口真的设成 375，等 3 秒真实时间，再读 <code>scrollWidth</code> 和 <code>clientWidth</code> 是否相等、遍历元素看谁越界。五个路由全部相等、零越界，两个「bug」不存在。</p></div>
+          </div>
+          <div class="say">「我差点当成两个 bug 去改，但先停了一下——<b>先确认尺子准不准，再判断东西坏没坏</b>。截图验不了布局，只有数值能验。」</div>
+          <div class="note">追问「你怎么保证测量本身是对的」→ 反向验证：故意加个 <code>width:500px</code> 的块，同一套脚本必须报出越界，报不出来就是脚本失效。</div>
+        </div>
+      </section>
+
+      <!-- 21 200 -->
+      <section class="slide">
+        <div class="inner">
+          <div class="kicker"><span class="chip">坑 ④</span><span class="chip ghost">期 13</span></div>
+          <h2>部署返回 200，但打开的不是自己的站</h2>
+          <div class="layers">
+            <div class="layer"><span class="lv">现象</span><p>项目名 <code>offer-lens</code>，以为线上就是 <code>offer-lens.vercel.app</code>。部署完 curl 一测：200，松一口气。接着测接口：<code>/api/chat</code> 404、<code>/result/abc</code> 404、HTML 里找不到构建产物。<b>差点去改 vercel.json 和目录结构。</b></p></div>
+            <div class="layer"><span class="lv">原因</span><p>那个域名根本不是我的。<code>vercel.app</code> 子域名先到先得，<code>offer-lens</code> 早被别人占了，我的实际域名带后缀 <code>-lemon</code>。刚才那串 404 全是在测别人的站。</p></div>
+            <div class="layer"><span class="lv">修法：先证明「打开的是自己那份」</span><p>三个指纹任选其一：<code>&lt;title&gt;</code> 对不对、产物里 grep 自己独有的中文串、直接查项目绑定的域名接口。指纹对上之后才发现真正的问题只有一个：线上没配环境变量，接口 500。</p></div>
+          </div>
+          <div class="say">「<b>HTTP 200 只能说明这台服务器活着，不能说明这是你的服务器。</b>验收第一步不是看功能，是证明打开的是自己那份。」</div>
+          <div class="note">追问「怎么保证不是看到旧版本」→ 看部署时间是否晚于最后一次提交、<code>readyState</code> 是不是 READY。<b>别用产物文件名里的 hash 跨机器比</b>：同一份源码在本地和 Vercel 构建的 hash 不同（构建环境注入值参与哈希），但体积分毫不差；hash 只适合同一台机器前后两次比。</div>
+        </div>
+      </section>
+
+      <!-- 22 地图 -->
+      <section class="slide">
+        <div class="inner">
+          <div class="kicker"><span class="chip">题库</span><span class="chip ok">答案已给</span><span class="chip wait">待发</span></div>
+          <h2>20 期地图：已经讲到哪，还剩哪些</h2>
+          <p>每天 1 题，按顺序不插队。<b>蓝点</b>＝答案已经给过；<b>黄点</b>＝题目已出、答案还没给；无点＝还没到。</p>
+          <div class="map">
+            <div class="mk done"><b>01</b><span>60 秒介绍项目</span></div>
+            <div class="mk done"><b>02</b><span>六个页面为什么全懒加载</span></div>
+            <div class="mk done"><b>03</b><span>半包 + 汉字切一半</span></div>
+            <div class="mk now"><b>04</b><span>覆盖率为什么不交给 AI</span></div>
+            <div class="mk"><b>05</b><span>为什么用 IndexedDB</span></div>
+            <div class="mk"><b>06</b><span>三态为什么收敛成一个 status</span></div>
+            <div class="mk"><b>07</b><span>为什么不直接带 Key</span></div>
+            <div class="mk"><b>08</b><span>停止时已吐的内容</span></div>
+            <div class="mk"><b>09</b><span>排查最久的 bug</span></div>
+            <div class="mk"><b>10</b><span>删除为什么按两下</span></div>
+            <div class="mk"><b>11</b><span>清空后占用变大</span></div>
+            <div class="mk"><b>12</b><span>截图为什么是坏的</span></div>
+            <div class="mk"><b>13</b><span>200 但不是自己的站</span></div>
+            <div class="mk"><b>14</b><span>82 分怎么算、准吗</span></div>
+            <div class="mk"><b>15</b><span>改写凭什么信</span></div>
+            <div class="mk"><b>16</b><span>4700 行 4 周怎么写</span></div>
+            <div class="mk"><b>17</b><span>rAF 测不出差异为何留</span></div>
+            <div class="mk"><b>18</b><span>结果页数据存几处</span></div>
+            <div class="mk"><b>19</b><span>并发写同一条记录</span></div>
+            <div class="mk"><b>20</b><span>重做先改哪一处</span></div>
+          </div>
+          <div class="note">第 4 期今天的答案明天给。第 5~20 期的内容其实已经在上面这些页里出现过（第 5~7 期就是技术点 ④⑤⑥，第 8~16 期就是必答和坑），<b>后面几期只是换问法再问一遍</b>，不是新知识。</div>
+        </div>
+      </section>
+
+      <!-- 23 兜底 -->
+      <section class="slide">
+        <div class="inner">
+          <div class="kicker"><span class="chip">兜底</span><span class="chip ghost">不会的题专用</span></div>
+          <h2>三句话，加一张考前清单</h2>
+          <div class="layers">
+            <div class="layer"><span class="lv">1 · 划范围</span><p>「这块我没做过，我只做到 X。」</p></div>
+            <div class="layer"><span class="lv">2 · 给最近的理解</span><p>「我的理解是……」（拿懂的相邻知识推）</p></div>
+            <div class="layer"><span class="lv">3 · 给验证方式</span><p>「真要做，我会先……去确认。」</p></div>
+          </div>
+          <div class="say"><b>铁律：不许编。</b>「没做过」不扣分，「编了被追一句就塌」才扣分。</div>
+          <h3 style="margin-top:18px">面试前一晚，10 分钟</h3>
+          <ul class="plain">
+            <li>把每页的「背」框各读一遍 —— 那是 20 句话，够撑一场。</li>
+            <li>把三个缺口再确认一遍：<b>没做鉴权限流 / 没校准评分 / 没做路由级加载提示</b>。缺口要自己先说。</li>
+            <li>上线地址背下来：<code>offer-lens-lemon.vercel.app</code>，带 <code>-lemon</code>。</li>
+          </ul>
+        </div>
+      </section>
+
+    </div>
+  </div>
+
+  <footer class="footer">
+    <button class="nav" id="prev" aria-label="上一页">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 18l-6-6 6-6"/></svg>
+    </button>
+    <div class="dots" id="dots"></div>
+    <button class="nav" id="next" aria-label="下一页">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18l6-6-6-6"/></svg>
+    </button>
+    <span class="foottip">← → 翻页 · F 全屏</span>
+  </footer>
+</div>
+
+<script>
+(function () {
+  var track = document.getElementById('track');
+  var slides = Array.prototype.slice.call(document.querySelectorAll('.slide'));
+  var viewport = document.getElementById('viewport');
+  var dotsBox = document.getElementById('dots');
+  var prevBtn = document.getElementById('prev');
+  var nextBtn = document.getElementById('next');
+  var prog = document.getElementById('prog');
+  var curEl = document.getElementById('cur');
+  var total = slides.length;
+  var i = 0;
+  var lock = false;
+
+  function pad(n) { return n < 10 ? '0' + n : String(n); }
+
+  slides.forEach(function (s, k) {
+    var d = document.createElement('button');
+    d.className = 'dot';
+    d.setAttribute('aria-label', '第 ' + (k + 1) + ' 页');
+    d.addEventListener('click', function () { go(k); });
+    dotsBox.appendChild(d);
+  });
+  var dots = Array.prototype.slice.call(dotsBox.children);
+
+  function go(n) {
+    n = Math.max(0, Math.min(total - 1, n));
+    if (n === i && track.style.transform) return;
+    i = n;
+    track.style.transform = 'translate3d(' + (-i * 100) + '%,0,0)';
+    curEl.textContent = pad(i + 1);
+    prog.style.width = ((i + 1) / total * 100) + '%';
+    prevBtn.disabled = i === 0;
+    nextBtn.disabled = i === total - 1;
+    dots.forEach(function (d, k) { d.className = 'dot' + (k === i ? ' on' : ''); });
+    slides.forEach(function (s, k) {
+      if (k === i) { s.classList.add('active'); s.scrollTop = 0; }
+      else { s.classList.remove('active'); }
+    });
+    try { history.replaceState(null, '', '#' + (i + 1)); } catch (e) {}
+  }
+
+  function next() { if (!lock) { lock = true; go(i + 1); setTimeout(function () { lock = false; }, 380); } }
+  function prev() { if (!lock) { lock = true; go(i - 1); setTimeout(function () { lock = false; }, 380); } }
+
+  prevBtn.addEventListener('click', prev);
+  nextBtn.addEventListener('click', next);
+
+  document.querySelectorAll('[data-goto]').forEach(function (el) {
+    el.addEventListener('click', function () { go(parseInt(el.getAttribute('data-goto'), 10)); });
+  });
+
+  function canScroll() {
+    var s = slides[i];
+    return s.scrollHeight - s.clientHeight > 8 && s.scrollTop + s.clientHeight < s.scrollHeight - 8;
+  }
+
+  document.addEventListener('keydown', function (e) {
+    var tag = (e.target && e.target.tagName) || '';
+    if (tag === 'INPUT' || tag === 'TEXTAREA') return;
+    // 空格：内容还能往下滚就先滚，滚到底再翻页——长页面不会一按就跳走
+    if (e.key === ' ') {
+      if (canScroll()) return;
+      e.preventDefault(); next();
+    }
+    else if (e.key === 'ArrowRight' || e.key === 'PageDown') { e.preventDefault(); next(); }
+    else if (e.key === 'ArrowLeft' || e.key === 'PageUp') { e.preventDefault(); prev(); }
+    else if (e.key === 'Home') { e.preventDefault(); go(0); }
+    else if (e.key === 'End') { e.preventDefault(); go(total - 1); }
+    else if (e.key === 'f' || e.key === 'F') {
+      if (!document.fullscreenElement) { document.documentElement.requestFullscreen && document.documentElement.requestFullscreen(); }
+      else { document.exitFullscreen && document.exitFullscreen(); }
+    }
+  });
+
+  // 触摸滑动：竖直滚动交给页面，水平滑动翻页
+  var sx = 0, sy = 0, tracking = false;
+  viewport.addEventListener('touchstart', function (e) {
+    if (e.touches.length !== 1) return;
+    sx = e.touches[0].clientX; sy = e.touches[0].clientY; tracking = true;
+  }, { passive: true });
+  viewport.addEventListener('touchend', function (e) {
+    if (!tracking) return;
+    tracking = false;
+    var t = e.changedTouches[0];
+    var dx = t.clientX - sx, dy = t.clientY - sy;
+    if (Math.abs(dx) > 55 && Math.abs(dx) > Math.abs(dy) * 1.5) {
+      if (dx < 0) next(); else prev();
+    }
+  }, { passive: true });
+
+  // 鼠标滚轮：到底了才翻页，避免页面内长内容翻不动
+  var wheelLock = 0;
+  viewport.addEventListener('wheel', function (e) {
+    var s = slides[i];
+    var atBottom = s.scrollTop + s.clientHeight >= s.scrollHeight - 4;
+    var atTop = s.scrollTop <= 2;
+    var now = Date.now();
+    if (now - wheelLock < 700) return;
+    if (e.deltaY > 24 && atBottom) { wheelLock = now; next(); }
+    else if (e.deltaY < -24 && atTop) { wheelLock = now; prev(); }
+  }, { passive: true });
+
+  // 深链接：#7 直接打开第 7 页
+  var h = parseInt((location.hash || '').replace('#', ''), 10);
+  go(isNaN(h) ? 0 : h - 1);
+})();
+</script>
+</body>
+</html>
